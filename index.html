@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://biit.cs.ut.ee/gprofiler/api/gost/profile/; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LMM-eGene | Analysis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23037979'/%3E%3Cpath d='M10 5C10 24 30 16 30 35M30 5C30 24 10 16 10 35M11 10H29M11 30H29' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./enrichment.css">
+<script defer src="./lucide.js"></script>
+<script defer src="./papa.js"></script>
+<script defer src="./demo.js"></script>
+<script defer src="./charts.js"></script>
+<script defer src="./enrichment-chart.js"></script>
+<script defer src="./local.js"></script>
+<script defer src="./catalog.js"></script>
+<script defer src="./species.js"></script>
+<script defer src="./enrichment.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a href="#analysis" class="brand"><i data-lucide="dna"></i>LMM-eGene</a>
+<nav id="nav"></nav><div class="tools"><span id="status"></span></div></div></header>
+<main class="wrap" id="main"></main>
+<dialog id="dialog"></dialog>
+<div id="tooltip" hidden></div>
+<div id="notice" role="alert" hidden></div>
+</body></html>

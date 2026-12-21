@@ -1,0 +1,65 @@
+.oraSetup{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:16px 0 0;padding:15px 22px}
+.oraSetup h2{font-size:16px;margin:0 auto 0 0}
+.oraOrganism{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.oraOrganism label{min-width:0}
+.oraOrganism .select{max-width:100%;min-width:0}
+.oraOrganism select{width:175px}
+.oraOrganism .icon{flex-shrink:0}
+dialog:has(.oraFinder){width:min(680px,96vw);padding:0 18px 18px}
+.oraFinder input{border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+.oraFinder input:focus{outline:2px solid var(--accent)}
+.oraStatus{padding:11px 0;color:var(--dim);font-size:13px}
+.oraMatches{overflow:auto;height:min(52vh,455px)}
+.oraMatches button{border:0;border-top:1px solid var(--line);background:white;width:100%;text-align:left;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 85px 100px;align-items:center;gap:6px;font-size:14px}
+.oraMatches button:hover,.oraMatches button:focus-visible{background:var(--ice)}
+.oraMatches em{display:block;color:var(--dim);font-size:13px;line-height:1.5}
+.oraMatches span{overflow-wrap:anywhere}
+.oraMatches strong{text-align:right;font-size:12px;color:var(--accent)}
+.oraMatches button.oraNext{display:block;text-align:center;color:var(--accent)}
+@media(max-width:520px){.oraMatches button{grid-template-columns:minmax(0,1fr) 86px;padding:9px 3px}.oraMatches span:first-child{grid-row:span 2}.oraMatches span:nth-child(2){text-align:right;font-size:12px}}
+.oraSetup label{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-weight:550}
+.oraSetup .select,.oraSetup select{max-width:100%;min-width:0}
+.oraExample{color:var(--dim);font-size:13px}
+@media(max-width:660px){.oraSetup{padding:12px;gap:10px}.oraSetup h2{width:100%}}
+#ora{margin-top:16px;padding:0 18px 15px}
+#ora .panelhead{height:auto;min-height:60px;flex-wrap:wrap}
+#ora .flex{flex-wrap:wrap}
+#ora fieldset{margin:0;padding:10px 0 12px;border:none;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#ora label{display:flex;align-items:center;gap:8px;font-weight:550;flex-wrap:wrap}
+#ora select,#ora input{max-width:100%;font-size:14px}
+#ora .btn{font-size:13px;height:36px;padding-inline:13px}
+#ora .btn svg{width:16px}
+#ora .oraGraphic{overflow-x:auto}
+#ora .oraGraphic svg{display:block;margin:12px auto;width:100%;height:auto;max-width:1130px}
+@media(max-width:820px){#ora .oraGraphic svg{max-width:510px}}
+#ora .oraMeta,#ora .oraCount,#ora details,#ora p{font-size:13px;color:var(--dim)}
+#ora .oraCount{margin-left:auto}
+#oraFilename{overflow-wrap:anywhere;min-width:0}
+#ora .oraMeta{border-top:1px solid var(--line);padding-top:12px}
+#ora p[role=alert]{color:#ae3e19}
+#ora summary{cursor:pointer;color:var(--accent);font-weight:600}
+#ora details{margin-top:10px}
+@media(max-width:660px){#ora{padding-inline:12px}#ora .oraCount{margin-left:0}#ora .panelhead{padding-inline:0;gap:9px}#ora .btn{padding:0 8px}}
+.settings .params:has(#paperStats){display:block}
+.settings .params:has(#paperStats) .field{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.settings .params:has(#paperStats) .control{width:124px}
+.paperInfo,.paperTotals{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.paperInfo{padding:10px 22px 14px}
+.paperInfo span,.paperTotals{color:var(--dim);font-size:13px}
+.paperTotals{padding:15px 0 0;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px}
+.paperTotals strong{display:block;font-size:23px;color:var(--ink)}
+.paperTotals div:last-child strong{color:var(--accent)}
+.paperPreview{min-width:0;overflow:hidden;border-radius:0 0 8px 8px}
+.paperPreview .scroll{max-height:none}
+.paperPreview .scroll table{width:100%;min-width:540px}
+.paperPreview td,.paperPreview th{text-align:left;padding:10px 20px;font-size:13px}
+.oraSetup a,#ora a{color:var(--accent);font-weight:600}
+.oraOrganism select{max-width:218px}
+.oraSetup span[id$=Name],#ora span[id$=Name]{overflow-wrap:anywhere;max-width:100%}
+#count{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+@media(max-width:560px){.oraOrganism select{max-width:160px}.oraOrganism label{flex-wrap:wrap}.oraOrganism{max-width:100%}}
+.onlineNote{flex:1 0 100%;color:var(--dim);font-size:13px;line-height:1.5}
+.oraMatches strong{overflow-wrap:anywhere}
+.oraMatches span:nth-child(2){overflow-wrap:anywhere}
+.oraSetup .onlineNote{margin-top:-6px}
+.oraSetup .onlineNote a,#ora .onlineNote a{display:inline;margin:0;padding:0;font-size:inherit}
