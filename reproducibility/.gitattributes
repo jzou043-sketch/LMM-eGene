@@ -1,0 +1,5 @@
+* -text
+*.R -text
+*.sh -text
+*.csv -text
+*.tar.gz binary
