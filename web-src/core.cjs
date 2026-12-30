@@ -172,6 +172,6 @@ function analyze(wasm,{files,model,alpha},progress=()=>{}){
     gene.gene_q=gene.bh_adjusted_p=adjusted;
     gene.eGene=adjusted<=alpha;
   }
-  return {genes:rows,seconds:(performance.now()-start)/1000,version:'LMM-eGene WebAssembly 2.0',method:'Profile REML + ACAT + BH'};
+  return {genes:rows,seconds:(performance.now()-start)/1000,engine:'LMM-eGene WebAssembly',method:'Profile REML + ACAT + BH'};
 }
 module.exports={engine,analyze};

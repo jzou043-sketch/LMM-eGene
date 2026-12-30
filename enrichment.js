@@ -18,8 +18,20 @@ const enrichment=(()=>{
     const choices=choicesFor(org==='custom'?'hsa':org);
     return Object.hasOwn(choices,mode)?mode:Object.keys(choices)[0];
   }
-  function agree(species){
-    return window.confirm('Run online enrichment for '+organisms[species].latin+'?\n\nSend the selected eGene IDs and all tested gene IDs to g:Profiler (biit.cs.ut.ee). Expression, genotypes, covariates, sample IDs and statistics remain on this device. Only proceed if you are allowed to share these gene lists.\n\nOK: send gene IDs for this analysis. Cancel: keep all data local.');
+  function agree(species,setup=false){
+    const modal=document.getElementById('consent');
+    if(modal.open)return Promise.resolve(false);
+    document.getElementById('consent-species').textContent=organisms[species].latin;
+    const decline=document.getElementById('consent-no');
+    decline.textContent=setup?(organisms[species].builtin?'Use local GO':'Keep local'):'Cancel';
+    decline.onclick=document.getElementById('consent-close').onclick=()=>modal.close('local');
+    document.getElementById('consent-yes').onclick=()=>modal.close('send');
+    // Escape must not reuse a previous approval.
+    modal.returnValue='local';
+    return new Promise(resolve=>{
+      modal.addEventListener('close',()=>resolve(modal.returnValue==='send'),{once:true});
+      modal.showModal();
+    });
   }
   function controls(setup,fixed,org,mode){
     const taxon=fixed||standalone(mode)?'':speciesPicker.field(setup?'oraTaxon':'oraSpecies',org);
@@ -53,7 +65,7 @@ const enrichment=(()=>{
   async function prepare(demo){
     const config=options(demo);
     if(config.mode==='online'){
-      if(agree(config.species))config.consent=true;
+      if(await agree(config.species,true))config.consent=true;
       else if(organisms[config.species].builtin)config.mode='go';
       else config.declined=true;
       return config;
@@ -124,7 +136,8 @@ const enrichment=(()=>{
   async function start(run,approved=false){
     const s=state;
     if(s.run!==run||s.busy)return;
-    if(s.mode==='online'&&!approved&&!agree(s.species))return;
+    if(s.mode==='online'&&!approved&&!(await agree(s.species)))return;
+    if(state!==s||s.run!==run)return;
     const custom=document.getElementById('resultAnnotation')?.files[0];
     s.busy=true;s.error='';s.report=null;update();
     try{

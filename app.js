@@ -47,12 +47,10 @@ function workspace(){
     ${error?'<div class="error" role="alert">'+esc(error)+'</div>':''}
     ${demo?'':'<p class="upload-warning">Local processing · Input files stay in this browser.</p>'}
     <div class="work"><section class="panel settings">
-    <div class="panelhead"><h2>${ic('sliders-horizontal')}Model settings</h2><span class="release">v2.0</span></div>
+    <div class="panelhead"><h2>${ic('sliders-horizontal')}Model settings</h2></div>
     <div class="cap">Random effect structure</div>
     <div class="models">${Object.entries(models()).map(([k,[name,sym]])=>`<button data-act="model:${k}" aria-pressed="${params.model===k}" class="model ${params.model===k?'selected':''}">${ic(sym)}${name}</button>`).join('')}</div>
     <div class="params">
-      <div class="method"><span>Variance estimation</span><strong title="Brent optimization under the null model">Profile REML</strong></div>
-      <div class="method"><span>Gene test</span><strong title="Equal weights across all cis-SNPs, followed by Benjamini–Hochberg correction">ACAT + BH</strong></div>
       ${threshold()}
     </div></section>
     <section class="panel data"><div class="panelhead"><h2>${ic('database')}Input data</h2>
@@ -173,7 +171,7 @@ function docs(){
   <p><b>Low rank</b> · <code>sample_id,U1,U2,…</code> Provide a factor matrix U for K = UUᵀ.</p>
   <h3>5. ${fields().covariates[0]}</h3><p><code>sample_id,age_z,batch,…</code> Optional numeric fixed effects with full column rank. An intercept is added automatically.</p></section>
   <section class="panel doc"><h2>${ic('book-open')}Statistical analysis</h2>
-  <p>Version 2.0 fits a separate null model for each gene by profile REML. Brent optimization searches the variance ratio λ from 0 to 10,000 (tolerance 0.00002). Subject sums, a kinship eigendecomposition or the Woodbury identity are reused in the covariance weighted scan.</p>
+  <p>LMM-eGene fits a separate null model for each gene by profile REML. Brent optimization searches the variance ratio λ from 0 to 10,000 (tolerance 0.00002). Subject sums, a kinship eigendecomposition or the Woodbury identity are reused in the covariance weighted scan.</p>
   <p>Lead P is the smallest nominal two sided SNP P value (approximate t reference with n − rank(X) − 1 degrees of freedom). ACAT P combines all cis-SNP P values for that gene with equal weights. Gene q is the Benjamini–Hochberg adjusted ACAT P value across all tested genes. A gene is selected when q ≤ the specified threshold. Filtering the results table does not change the tests.</p>
   <p>Variance components report λ = σ²u / σ²e, the random and residual variances, and the fit status. A zero random variance is reported as zero_random. For eligible kinship matrices, zero_residual indicates a pure kinship fit (λ = Inf). Review upper_bound estimates at λ = 10,000. Other estimates are interior.</p>
   <p>CSV names follow the R implementation: lead_p, gene_p, bh_adjusted_p (also gene_q), eGene, sigma_u2 and sigma_e2. Model runtime includes input validation and fitting but excludes engine loading and enrichment. Browser and R floating point results can differ slightly. <a class="code-link" href="./LMM_eGene.R" download>Download LMM_eGene.R</a></p></section>
@@ -321,7 +319,7 @@ main.addEventListener('input',e=>{
 main.addEventListener('change',e=>{if(e.target.id==='matrix'){preview=e.target.value;render()}});
 dialog.onclose=()=>{const tip=$('#tooltip');tip.hidden=true;document.body.append(tip);dialog.innerHTML=''};
 window.addEventListener('resize',draw);
-window.addEventListener('hashchange',()=>{dialog.close();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{dialog.close();$('#consent').close('local');render();window.scrollTo(0,0)});
 async function init(){
   examples=Object.fromEntries(Object.keys(cohorts).map(model=>[model,example(model)]));
   demo=!!examples;

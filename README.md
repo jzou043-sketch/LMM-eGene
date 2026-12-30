@@ -1,12 +1,12 @@
 # LMM-eGene
 
-[Run the web application](https://jzou043-sketch.github.io/LMM-eGene/) · [R source](./LMM_eGene.R) · [Browser source and tests](./web-src/) · [Original study archive](./reproducibility/)
+[Run the web application](https://jzou043-sketch.github.io/LMM-eGene/) · [R source](./LMM_eGene.R) · [Browser source and tests](./web-src/)
 
-**Version 2.0** identifies cis-eGenes using profile REML, covariance weighted partial correlations, equal weight ACAT and Benjamini–Hochberg (BH) adjustment. The browser and R versions share the C++ statistical kernel. No local R installation or account is required to use the website.
+LMM-eGene identifies cis-eGenes using profile REML, covariance weighted partial correlations, equal weight ACAT and Benjamini–Hochberg (BH) adjustment. The browser and R versions share the C++ statistical kernel. No local R installation or account is required to use the website.
 
 ## Getting started
 
-Choose a random effect structure, set the gene q threshold (default 0.05) and press **Run analysis**. The examples are synthetic with real human gene identifiers, not participant data. The threshold is applied to all genes tested together. No permutations or seed are needed.
+Choose a random effect structure, set the gene q threshold (default 0.05) and press **Run analysis**. The examples are synthetic with real human gene identifiers, not participant data. The threshold is applied to all genes tested together.
 
 | Example | Observations | Tested genes | cis pairs | eGenes at 0.05 |
 |---|---:|---:|---:|---:|
@@ -32,8 +32,6 @@ cis <- split(as.character(map$snp_id), as.character(map$gene_id))
 fit <- lmm_egene_acat(Y, G, cis, X, random = "lowrank", U = U, alpha = 0.05)
 write.csv(fit$genes, "genes.csv", row.names = FALSE)
 ```
-
-The [reproducibility directory](./reproducibility/) is a **historical study snapshot**, including the original permutation method, scripts, checksums and results. It has not been recalculated with v2.0. Use the root R file for new analyses. The [previous web release](https://github.com/jzou043-sketch/LMM-eGene/tree/d981d4eebf1442195ffb2b5cbb1f45a51cdd6cbe) remains available for comparison.
 
 ## Functional enrichment
 

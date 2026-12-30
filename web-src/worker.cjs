@@ -13,7 +13,7 @@ async function unpack(path){
 async function run({task,job}){
   if(task==='preview')return preview(job);
   if(task==='scan'){
-    const binary=await (await asset('scan.wasm?v=2.0.0')).arrayBuffer();
+    const binary=await (await asset('scan.wasm?rev=acat')).arrayBuffer();
     const update=progress=>postMessage({progress});
     const wasm=await engine(binary,update);
     return analyze(wasm,job,update);

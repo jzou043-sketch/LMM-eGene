@@ -3,7 +3,7 @@ let cancelScan;
 function localJob(task,job){
   return new Promise((resolve,reject)=>{
     if(location.protocol==='file:')throw Error('Open the published website, not the local HTML file.');
-    const worker=new Worker('./worker.js?v=2.0.0');
+    const worker=new Worker('./worker.js?rev=acat-consent');
     function finish(error,value){
       worker.terminate();
       if(task==='scan')cancelScan=null;

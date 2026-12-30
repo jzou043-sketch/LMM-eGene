@@ -6,24 +6,36 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://biit.cs.ut.ee/gprofiler/api/gost/profile/; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>LMM-eGene | Analysis</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23037979'/%3E%3Cpath d='M10 5C10 24 30 16 30 35M30 5C30 24 10 16 10 35M11 10H29M11 30H29' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=2.0.0">
+<link rel="stylesheet" href="./style.css?rev=acat-consent">
 <link rel="stylesheet" href="./enrichment.css">
 <script defer src="./lucide.js"></script>
 <script defer src="./papa.js"></script>
 <script defer src="./demo.js"></script>
-<script defer src="./charts.js?v=2.0.0"></script>
+<script defer src="./charts.js?rev=acat-consent"></script>
 <script defer src="./enrichment-chart.js"></script>
-<script defer src="./local.js?v=2.0.0"></script>
+<script defer src="./local.js?rev=acat-consent"></script>
 <script defer src="./catalog.js"></script>
 <script defer src="./species.js"></script>
-<script defer src="./enrichment.js"></script>
-<script defer src="./app.js?v=2.0.0"></script>
+<script defer src="./enrichment.js?rev=acat-consent"></script>
+<script defer src="./app.js?rev=acat-consent"></script>
 </head>
 <body>
 <header><div class="wrap top"><a href="#analysis" class="brand"><i data-lucide="dna"></i>LMM-eGene</a>
 <nav id="nav"></nav><div class="tools"><span id="status"></span><a class="source" href="./LMM_eGene.R" title="Download the R implementation" download="LMM_eGene.R"><i data-lucide="file-code-2"></i><span>R code</span></a></div></div></header>
 <main class="wrap" id="main"></main>
 <dialog id="dialog"></dialog>
+<dialog id="consent" lang="en" aria-labelledby="consent-title" aria-describedby="consent-info consent-local">
+  <div class="panelhead">
+    <h2 id="consent-title"><i data-lucide="shield-check"></i>Run online enrichment?</h2>
+    <button type="button" class="icon" id="consent-close" aria-label="Close" title="Close"><i data-lucide="x"></i></button>
+  </div>
+  <p id="consent-info">Send the selected eGene IDs, all tested gene IDs and the organism (<i id="consent-species"></i>) to <strong>g:Profiler</strong> (biit.cs.ut.ee) for this analysis?</p>
+  <p id="consent-local">Expression, genotypes, covariates, sample IDs and statistics stay on this device. Only send gene IDs if you have permission to share them.</p>
+  <div class="consent-actions">
+    <button type="button" class="btn" id="consent-no" autofocus>Keep local</button>
+    <button type="button" class="btn primary" id="consent-yes">Send gene IDs</button>
+  </div>
+</dialog>
 <div id="tooltip" hidden></div>
 <div id="notice" role="alert" hidden></div>
 </body></html>
