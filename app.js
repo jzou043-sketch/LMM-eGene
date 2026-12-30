@@ -7,10 +7,10 @@ const icon=(action,name,title)=>`<button class="icon" data-act="${action}" title
 const btn=(action,name,title,cls='')=>`<button class="btn ${cls}" data-act="${action}" title="${title}" aria-label="${title}">${ic(name)}<span>${title}</span></button>`;
 const route=()=>['results','docs'].includes(location.hash.slice(1))?location.hash.slice(1):'analysis';
 const models=()=>({subject_ri:['Subject random intercept','users-round','subjects'],kinship:['Kinship','network','kinship'],lowrank:['Low rank','layers','factors']});
-const initial={model:'subject_ri',B:20,alpha:0.05,seed:42};
+const initial={model:'subject_ri',alpha:0.05};
 const cohorts={subject_ri:'Simulated cells',kinship:'Simulated families',lowrank:'Simulated factors'};
 let examples=null;
-let pageNo=0;
+let pageNo=0,view='associations';
 let params={...initial}, demo=true, files={}, names={}, preview='expression', result=null, running=false, status={}, error='',filter='',only=false,sort='gene_q',reverse=false;
 const fields=()=>({
   expression:['Expression matrix','table-2','expression'],
@@ -32,12 +32,13 @@ function fileRow(k){
     <span class="tag ${f?'':'empty'}">${f?ic('circle-check')+'Loaded':optional?'Optional':'Required'}</span>
     <div class="actions">${f?icon('view:'+k,'eye','Preview '+title)+(demo?icon('export:'+k,'download','Download '+title):icon('remove:'+k,'x','Remove '+title)):icon('template:'+k,'file-down','Example CSV')+upload}</div></div>`;
 }
-function control(key,title,min,max,step,tip) {
-  const seed=key==='seed';
-  return `<div class="field"><label for="${key}" class="label">${title}<button type="button" data-act="tip:${key}" title="${tip}" aria-label="${tip}">${ic('circle-help')}</button></label><div class="control">
-  ${seed?'':icon('minus:'+key,'minus','Decrease '+title)}
-  <input type="number" id="${key}" value="${params[key]}" min="${min}" max="${max}" step="${step}" required>
-  ${seed?icon('shuffle','shuffle','Randomize seed'):icon('plus:'+key,'plus','Increase '+title)}</div></div>`;
+function threshold() {
+  const tip='Select genes whose BH adjusted P value is at or below this threshold.';
+  return `<div class="field"><label for="alpha" class="label">Gene <i>q</i> threshold <button type="button" data-act="tip:alpha" title="${tip}" aria-label="${tip}">${ic('circle-help')}</button></label>
+    <div class="control">${icon('minus:alpha','minus','Lower threshold')}
+      <input type="number" id="alpha" value="${params.alpha}" min="0" max="1" step="any" required>
+      ${icon('plus:alpha','plus','Raise threshold')}
+    </div></div>`;
 }
 function workspace(){
   return `<div class="title"><h1>New analysis</h1><div class="flex">
@@ -46,13 +47,13 @@ function workspace(){
     ${error?'<div class="error" role="alert">'+esc(error)+'</div>':''}
     ${demo?'':'<p class="upload-warning">Local processing · Input files stay in this browser.</p>'}
     <div class="work"><section class="panel settings">
-    <div class="panelhead"><h2>${ic('sliders-horizontal')}Model settings</h2></div>
+    <div class="panelhead"><h2>${ic('sliders-horizontal')}Model settings</h2><span class="release">v2.0</span></div>
     <div class="cap">Random effect structure</div>
     <div class="models">${Object.entries(models()).map(([k,[name,sym]])=>`<button data-act="model:${k}" aria-pressed="${params.model===k}" class="model ${params.model===k?'selected':''}">${ic(sym)}${name}</button>`).join('')}</div>
     <div class="params">
-      ${control('B','Permutations',1,100,1,'Genotype permutations per gene (1–100)')}
-      ${control('alpha','q-value threshold',.001,.2,.001,'Gene-level q value cutoff (0.001–0.2)')}
-      ${control('seed','Random seed',1,1e9,1,'Seed for reproducible permutations')}
+      <div class="method"><span>Variance estimation</span><strong title="Brent optimization under the null model">Profile REML</strong></div>
+      <div class="method"><span>Gene test</span><strong title="Equal weights across all cis-SNPs, followed by Benjamini–Hochberg correction">ACAT + BH</strong></div>
+      ${threshold()}
     </div></section>
     <section class="panel data"><div class="panelhead"><h2>${ic('database')}Input data</h2>
     <div class="tabs"><button data-act="example" class="${demo?'on':''}" ${examples?'':'disabled'}>${ic('flask-conical')}Example data</button>
@@ -126,11 +127,12 @@ function resultPage(){
   const {genes,params:p,seconds}=result, discovered=genes.filter(x=>x.eGene).length;
   const stats=[['eGenes detected',discovered],['Tested genes',genes.length],['cis-SNP–gene pairs',genes.reduce((a,x)=>a+x.n_cis,0).toLocaleString()],['Model runtime',seconds.toFixed(2)+' s']];
   return `<div class="title"><h1>${heading}</h1><div class="flex">${btn('json','file-json','Run details','secondary')}${btn('csv','download','Export CSV','primary')}</div></div>
-   <div class="cap">${models()[p.model][0]} · ${result.cohort||'Local files'} · B = ${p.B} · q ≤ ${p.alpha} · Seed ${p.seed}</div>
+   <div class="cap runmeta">${models()[p.model][0]} · ${result.cohort||'Local files'} · Profile REML · ACAT + BH · q ≤ ${p.alpha}</div>
    <div class="stats panel">${stats.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')}</div>
    ${figures.panels()}
    ${enrichment.panel(result)}
-   <section class="panel result"><div class="panelhead"><h2>${ic('table-2')}Gene results</h2>
+   <section class="panel result"><div class="panelhead"><div class="row"><h2>${ic('table-2')}Gene results</h2>
+   <div class="tabs"><button data-act="viewResults:associations" class="${view==='associations'?'on':''}">Associations</button><button data-act="viewResults:variance" class="${view==='variance'?'on':''}">Variance components</button></div></div>
    <div class="flex"><label><input type="checkbox" id="only" ${only?'checked':''}>eGenes only</label>
    <input type="search" id="search" placeholder="Gene or SNP ID" value="${esc(filter)}"></div></div>
    <div class="scroll" id="table"></div><div class="bar"><span id="count"></span>${btn('back','arrow-left','Analysis')}</div></section>`;
@@ -138,12 +140,14 @@ function resultPage(){
 function table(){
   const pos=result.genes[0].chromosome?{chromosome:'Chr'}:{};
   if(result.genes[0].lead_position)pos.lead_position='Position (bp)';
-  const cols={gene_id:'Gene ID',lead_snp:'Lead SNP',...pos,n_cis:'cis-SNPs',lead_p:'Nominal P',gene_q:'Gene q',lambda:'λ',eGene:'eGene'};
+  const cols=view==='variance'
+    ?{gene_id:'Gene ID',lambda:'λ',sigma_u2:'Random variance',sigma_e2:'Residual variance',reml_status:'REML fit',df:'df',gene_q:'Gene q',eGene:'eGene'}
+    :{gene_id:'Gene ID',lead_snp:'Lead SNP',...pos,n_cis:'cis-SNPs',lead_p:'Lead P',gene_p:'ACAT P',gene_q:'Gene q',eGene:'eGene'};
   const rows=result.genes.filter(g=>(!only||g.eGene)&&[g.gene_id,g.lead_snp].some(x=>x.toLowerCase().includes(filter.toLowerCase())));
   rows.sort((a,b)=>(reverse?-1:1)*(typeof a[sort]==='string'?a[sort].localeCompare(b[sort]):a[sort]-b[sort]));
   const pages=Math.max(1,Math.ceil(rows.length/200));
   pageNo=Math.min(pageNo,pages-1);
-  const fmt=v=>typeof v==='boolean'?(v?'<span class="tag">eGene</span>':'—'):typeof v==='number'&&!Number.isInteger(v)?v.toPrecision(5):esc(v);
+  const fmt=v=>v===Infinity?'∞':typeof v==='boolean'?(v?'<span class="tag">eGene</span>':'—'):typeof v==='number'&&!Number.isInteger(v)?v.toPrecision(5):esc(v);
   $('#table').innerHTML='<table><thead><tr>'+Object.entries(cols).map(([k,label])=>`<th><button data-act="sort:${k}">${label}${ic(k!==sort?'arrow-up-down':reverse?'arrow-down':'arrow-up')}</button></th>`).join('')+'</tr></thead><tbody>'+rows.slice(pageNo*200,pageNo*200+200).map(g=>'<tr>'+Object.keys(cols).map(k=>'<td>'+fmt(g[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   $('#count').innerHTML=rows.length+' / '+result.genes.length+' genes'+(pages>1?' '+icon('prev','chevron-left','Previous page')+' '+(pageNo+1)+' / '+pages+' '+icon('next','chevron-right','Next page'):'');
   if(pages>1){
@@ -169,11 +173,12 @@ function docs(){
   <p><b>Low rank</b> · <code>sample_id,U1,U2,…</code> Provide a factor matrix U for K = UUᵀ.</p>
   <h3>5. ${fields().covariates[0]}</h3><p><code>sample_id,age_z,batch,…</code> Optional numeric fixed effects with full column rank. An intercept is added automatically.</p></section>
   <section class="panel doc"><h2>${ic('book-open')}Statistical analysis</h2>
-  <p>Exported gene_q_raw retains the original estimate. The displayed gene_q is capped at 1 without changing eGene calls.</p>
-  <p>LMM-eGene estimates the variance ratio once per gene under the null model. A covariance-weighted scan reports the lead SNP and its nominal P value. The gene q value is estimated using a pooled genotype-permutation background with an additive one correction, not BH on nominal P values.</p>
-  <p>The eGene flag uses the selected q threshold. Few tested genes limit q-value resolution. This interface uses unrestricted permutations. Validate exchangeability and calibration for your design before interpreting results. Example data are synthetic. Model runtime covers input validation and the scan, excluding engine loading and enrichment.</p></section>
+  <p>Version 2.0 fits a separate null model for each gene by profile REML. Brent optimization searches the variance ratio λ from 0 to 10,000 (tolerance 0.00002). Subject sums, a kinship eigendecomposition or the Woodbury identity are reused in the covariance weighted scan.</p>
+  <p>Lead P is the smallest nominal two sided SNP P value (approximate t reference with n − rank(X) − 1 degrees of freedom). ACAT P combines all cis-SNP P values for that gene with equal weights. Gene q is the Benjamini–Hochberg adjusted ACAT P value across all tested genes. A gene is selected when q ≤ the specified threshold. Filtering the results table does not change the tests.</p>
+  <p>Variance components report λ = σ²u / σ²e, the random and residual variances, and the fit status. A zero random variance is reported as zero_random. For eligible kinship matrices, zero_residual indicates a pure kinship fit (λ = Inf). Review upper_bound estimates at λ = 10,000. Other estimates are interior.</p>
+  <p>CSV names follow the R implementation: lead_p, gene_p, bh_adjusted_p (also gene_q), eGene, sigma_u2 and sigma_e2. Model runtime includes input validation and fitting but excludes engine loading and enrichment. Browser and R floating point results can differ slightly. <a class="code-link" href="./LMM_eGene.R" download>Download LMM_eGene.R</a></p></section>
   <section class="panel doc"><h2>${ic('shield-check')}Limits and data handling</h2>
-  <p>No preset gene, SNP, pair, sample or input file size limits. Files are read in chunks. Numeric matrices, cis indices, permutation statistics and outputs must still fit in browser memory. Dense kinship models require extra memory and computation. Use a current browser with WebAssembly, Web Workers and gzip decompression.</p>
+  <p>No preset gene, SNP, pair, sample or input file size limits. Files are read in chunks. Numeric matrices, cis indices, intermediate products and outputs must still fit in browser memory. Dense kinship models require extra memory and computation. Use a current browser with WebAssembly, Web Workers and gzip decompression.</p>
   <p>Analysis runs in this tab. The browser retrieves site assets and the selected species reference from the static host. Matrices and annotation files are never submitted. Automatic enrichment sends selected and tested gene IDs and organism to g:Profiler only with your permission. Local modes keep gene lists on this device. Export results before refreshing or closing the tab.</p>
   <h3>Functional enrichment</h3><p>Select an organism and GO + KEGG (automatic) for online enrichment without a file. Supported databases and identifier mappings vary by species. No data are sent to g:Profiler without approval. Do not share confidential identifiers. Built-in GO snapshots load on demand. For other AnnotationHub organisms, download the linked OrgDb SQLite file and select it locally. Use Entrez IDs or unambiguous symbols; Ensembl and other identifiers depend on the database. For GO + KEGG (local GMT), supply an authorized tab-delimited GMT file with a pathway ID, title and member IDs per row. For any species, provide CSV or TSV with <code>gene_id,category,term_id,term_name</code>. Use GO_BP, GO_MF, GO_CC or KEGG. Include annotations for all tested genes, not just selected eGenes. The optional OrgDb download opens the provider site without sending gene IDs. This browser implementation does not run R or clusterProfiler.</p>
   <p><a href="./NOTICES.txt" target="_blank" rel="noopener">Data sources and software credits</a></p></section>`;
@@ -238,9 +243,9 @@ function pick(k){
 }
 async function run(){
   if(running)return;
-  for(const el of main.querySelectorAll('input[type=number]'))if(!el.validity.valid){
-    notice(el.labels[0].textContent+': enter a value between '+el.min+' and '+el.max+' in steps of '+el.step+'.');
-    el.focus();return;
+  if(!Number.isFinite(params.alpha)||params.alpha<=0||params.alpha>=1){
+    notice('Enter a q threshold strictly between 0 and 1.');
+    $('#alpha').focus();return;
   }
   const missing=items().filter(k=>k!=='covariates'&&!files[k]);
   if(missing.length){error='Missing files: '+missing.map(k=>fields()[k][0]).join(', ');render();return}
@@ -249,7 +254,7 @@ async function run(){
     const annotation=await enrichment.prepare(demo,params.model);
     const data=await localJob('scan',{...params,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.file||v]))});
     result={...data,params:{...params},demo,cohort:demo?cohorts[params.model]:null,annotation};
-    pageNo=0;filter='';only=false;reverse=false;sort='gene_q';
+    pageNo=0;view='associations';filter='';only=false;reverse=false;sort='gene_q';
     location.hash='results';
   }catch(e){error=e.message;location.hash='analysis'}
   finally{running=false;ping();render();window.scrollTo(0,0)}
@@ -273,11 +278,16 @@ function actions(e){
   if(a==='export')return csv(fields()[k][2]+'.csv',files[k]);
   if(a==='template')return csv(fields()[k][2]+'.csv',example(params.model)[k]);
   if(a==='tip')return notice(target.title);
-  if(a==='csv')return csv('LMM-eGene_'+result.params.model+'.csv',result.genes);
+  if(a==='viewResults'){
+    view=k;pageNo=0;sort='gene_q';reverse=false;
+    main.querySelectorAll('[data-act^="viewResults:"]').forEach(b=>b.classList.toggle('on',b===target));
+    return table();
+  }
+  if(a==='csv')return csv('LMM-eGene_'+result.params.model+'.csv',result.genes.map(g=>g.lambda===Infinity?{...g,lambda:'Inf'}:g));
   if(a==='json'){
     const record={...result};
     if(result.annotation)record.annotation={species:result.annotation.species,mode:result.annotation.mode,keyType:result.annotation.keyType};
-    return save('LMM-eGene_run.json',JSON.stringify(record,null,2),'application/json');
+    return save('LMM-eGene_run.json',JSON.stringify(record,(_,v)=>v===Infinity?'Inf':v,2),'application/json');
   }
   if(a==='next'||a==='prev'){pageNo=Math.max(0,pageNo+(a==='next'?1:-1));table();$('.scroll#table').scrollTop=0;return}
   if(a==='sort'){pageNo=0;reverse=sort===k?!reverse:false;sort=k;return table()}
@@ -285,10 +295,11 @@ function actions(e){
   if(a==='upload')return pick(k);
   if(a==='plus'||a==='minus'){
     const el=$('#'+k);
-    if(a==='plus')el.stepUp(k==='alpha'?10:1);else el.stepDown(k==='alpha'?10:1);
-    params[k]=el.valueAsNumber;return;
+    const x=Number.isFinite(el.valueAsNumber)?el.valueAsNumber:initial.alpha;
+    const next=x+(a==='plus'?.01:-.01);
+    if(next>0&&next<1)el.value=params.alpha=Number(next.toPrecision(12));
+    return;
   }
-  if(a==='shuffle'){$('#seed').value=params.seed=1+Math.floor(Math.random()*1e9);return}
   if(a==='reset'){enrichment.reset();custom=null;params={...initial};demo=!!examples;names={};files=examples?.[params.model]||{};preview='expression'}
   if(a==='model'&&params.model!==k){
     const changeRI=[params.model,k].includes('subject_ri');

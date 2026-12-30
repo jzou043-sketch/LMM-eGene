@@ -1,0 +1,16 @@
+{
+  "name": "lmm-egene-pages",
+  "private": true,
+  "scripts": {
+    "build": "node kernel.cjs && node bundle.cjs",
+    "test": "node check.cjs",
+    "bundle": "node bundle.cjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "jstat": "1.9.6",
+    "lucide": "0.468.0",
+    "papaparse": "5.5.3",
+    "sql.js": "1.13.0"
+  }
+}

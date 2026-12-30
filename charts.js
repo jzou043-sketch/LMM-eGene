@@ -72,7 +72,7 @@ const figures = (() => {
     const cut=result.params.alpha;
     const max=q ? 1 : rows.reduce((a,g)=>Math.max(a,score(g)),.1)*1.08;
     const xlabel=byChr?physical?chrName():'Chromosome (gene order within blocks)':'Gene index';
-    const {top,bottom,x0,x1,y,grid,axes:base}=axes(w,h,max,q?'Gene-level q value':'−log₁₀(P lead)',xlabel);
+    const {top,bottom,x0,x1,y,grid,axes:base}=axes(w,h,max,q?'Gene level q value':'−log₁₀(P lead)',xlabel);
     const dx=(x1-x0)/groups.length;
     let s=grid,points='',labels='';
     const coords=[];
@@ -119,7 +119,7 @@ const figures = (() => {
       ['calls','eGene discovery','chart-pie'],
       ['counts',hasChr?'Genes by chromosome':'Genes by cis-SNP count','chart-column-stacked'],
       ['lead','Lead SNP associations','chart-scatter'],
-      ['q','Gene-level q values','chart-no-axes-combined']
+      ['q','Gene level q values','chart-no-axes-combined']
     ];
     return '<div class="figures">'+names.map(([id,title,symbol])=>
       `<section class="panel chart ${id}"><div class="panelhead"><h2>${ic(symbol)}${title}</h2>

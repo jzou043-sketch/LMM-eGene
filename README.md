@@ -1,16 +1,39 @@
 # LMM-eGene
 
-Browser-based research application for cis-eGene identification under subject random intercepts, kinship and low-rank random effects. No application server, API key or local R installation is required.
+[Run the web application](https://jzou043-sketch.github.io/LMM-eGene/) · [R source](./LMM_eGene.R) · [Browser source and tests](./web-src/) · [Original study archive](./reproducibility/)
+
+**Version 2.0** identifies cis-eGenes using profile REML, covariance weighted partial correlations, equal weight ACAT and Benjamini–Hochberg (BH) adjustment. The browser and R versions share the C++ statistical kernel. No local R installation or account is required to use the website.
 
 ## Getting started
 
-Open the published GitHub Pages URL in a modern browser. Choose a model and press **Run analysis**. Three synthetic examples use human gene identifiers, not participant records. With 20 permutations, a q-value threshold of 0.05 and seed 42, the default examples select 61, 60 and 60 of 120 genes, respectively.
+Choose a random effect structure, set the gene q threshold (default 0.05) and press **Run analysis**. The examples are synthetic with real human gene identifiers, not participant data. The threshold is applied to all genes tested together. No permutations or seed are needed.
 
-Use **Local files** to analyse your own matrices. The **Documentation** tab describes file formats and current browser limits. Supply a cis-SNP map defining the desired windows. An intercept is added automatically. Use **Results** to export gene-level data, run details, enrichment tables and vector figures. Download results before closing the page.
+| Example | Observations | Tested genes | cis pairs | eGenes at 0.05 |
+|---|---:|---:|---:|---:|
+| Subject random intercept | 384 cells, 96 donors | 120 | 480 | 61 |
+| Kinship | 96 | 120 | 480 | 60 |
+| Low rank | 96 | 120 | 480 | 60 |
+
+Use **Local files** to analyse your own matrices. The **Documentation** tab describes formats. Provide an expression matrix, genotypes, a cis map and the model specific input (subject IDs, kinship matrix K, or factors U). Covariates are optional. The website matches IDs and adds the intercept; omit the intercept from the covariate file. The R function instead expects an intercept in X when X is supplied, and aligned row order. Save results before closing the tab.
 
 ## Computation and interpretation
 
-A Web Worker fits gene-level variance ratios and runs a compiled WebAssembly kernel for covariance-weighted scans. The gene-level q estimate uses a pooled permutation background, not the nominal lead-SNP P value alone. Genotype permutations are unrestricted across subjects (donors in the repeated-observation model). Check exchangeability and null calibration for your study. The examples demonstrate operation and are not empirical validation of an arbitrary design.
+For each gene, the null model estimates the variance ratio by profile REML using Brent optimization on [0, 10000] with tolerance 2e-5, checking boundaries separately. Subject sums, kinship eigenvectors or a Woodbury correction are reused in the scan. The lead SNP is the variant with the smallest nominal two sided P value using an approximate t reference. ACAT combines *all* tested cis-SNP P values within a gene, not just the lead SNP. The reported gene q value means the BH adjusted ACAT P value across all tested genes.
+
+**Associations** and **Variance components** are views of the same results. The CSV includes gene_id, n_cis, lambda, sigma_e2, sigma_u2, reml_status, df, lead_snp, lead_p, gene_p (ACAT), bh_adjusted_p, gene_q (the same adjusted value), eGene and optional genomic coordinates. Status values are interior, zero_random, upper_bound or zero_residual (eligible pure kinship fits, lambda = Inf). Review boundary estimates. Filtering the table never changes the correction.
+
+## Running the R implementation
+
+Use R 4.0 or later, Rcpp, RcppEigen and a working C++ toolchain. See the [single file implementation](./LMM_eGene.R) for all three model calls and input checks. For example, with aligned numeric expression Y, genotype G, covariate X and factors U, and a gene/SNP mapping table map:
+
+```r
+source("LMM_eGene.R")
+cis <- split(as.character(map$snp_id), as.character(map$gene_id))
+fit <- lmm_egene_acat(Y, G, cis, X, random = "lowrank", U = U, alpha = 0.05)
+write.csv(fit$genes, "genes.csv", row.names = FALSE)
+```
+
+The [reproducibility directory](./reproducibility/) is a **historical study snapshot**, including the original permutation method, scripts, checksums and results. It has not been recalculated with v2.0. Use the root R file for new analyses. The [previous web release](https://github.com/jzou043-sketch/LMM-eGene/tree/d981d4eebf1442195ffb2b5cbb1f45a51cdd6cbe) remains available for comparison.
 
 ## Functional enrichment
 
