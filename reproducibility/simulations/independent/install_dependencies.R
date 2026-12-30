@@ -1,0 +1,6 @@
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+if (!requireNamespace("Rcpp", quietly = TRUE)) install.packages("Rcpp")
+stopifnot(requireNamespace("Rcpp", quietly = TRUE))
+cat("Required package: Rcpp", as.character(packageVersion("Rcpp")), "\n")
+cat("No FastQTL, ClipperQTL, EMMAX, or lme4 dependency.\n")
+cat("A working C++ compiler is required by Rcpp::sourceCpp.\n")

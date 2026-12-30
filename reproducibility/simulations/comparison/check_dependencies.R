@@ -1,0 +1,7 @@
+source("config.R")
+check_core()
+for(p in c("Rcpp","RcppEigen","data.table","jsonlite","qvalue"))
+  if(!requireNamespace(p,quietly=TRUE))stop("Missing package: ",p)
+stopifnot(packageDescription("qvalue")$Version=="2.40.0")
+write.csv(make_grid(),"simulation_grid.csv",row.names=FALSE)
+writeLines(capture.output(sessionInfo()),"installed_R_environment.txt")

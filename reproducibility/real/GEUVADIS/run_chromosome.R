@@ -1,0 +1,5 @@
+if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", "English_United States.utf8"))
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) != 2L) stop("Usage: Rscript run_chromosome.R kinship|lowrank chromosome")
+source("server_helpers.R")
+run_chromosome(args[1], suppressWarnings(as.integer(args[2])))

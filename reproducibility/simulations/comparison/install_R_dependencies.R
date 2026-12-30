@@ -1,0 +1,6 @@
+lib<-Sys.getenv("R_LIBS_USER")
+stopifnot(nzchar(lib))
+for(p in c("Rcpp","RcppEigen","jsonlite","data.table","ggplot2","reshape2"))
+  if(!requireNamespace(p,quietly=TRUE))install.packages(p,repos=Sys.getenv("CRAN_REPO","https://cloud.r-project.org"),lib=lib)
+if(!requireNamespace("qvalue",quietly=TRUE)||packageDescription("qvalue")$Version!="2.40.0")
+  install.packages("vendor/qvalue_2.40.0.tar.gz",repos=NULL,type="source",lib=lib)

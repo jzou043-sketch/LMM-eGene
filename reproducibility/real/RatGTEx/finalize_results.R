@@ -1,0 +1,5 @@
+if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", "English_United States.utf8"))
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) != 1L) stop("Usage: Rscript finalize_results.R kinship|lowrank")
+source("server_helpers.R")
+finalize_dataset(args[1], Sys.getenv("OUTDIR", "results_kinship_lowrank_B20"))

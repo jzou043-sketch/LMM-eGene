@@ -2,6 +2,8 @@
 
 [Run the web application](https://jzou043-sketch.github.io/LMM-eGene/) · [R source](./LMM_eGene.R) · [Browser source and tests](./web-src/)
 
+The [study results](./reproducibility/results/) and [reproduction scripts](./reproducibility/) correspond to the paper's permutation analysis, not the current web application.
+
 LMM-eGene identifies cis-eGenes using profile REML, covariance weighted partial correlations, equal weight ACAT and Benjamini–Hochberg (BH) adjustment. The browser and R versions share the C++ statistical kernel. No local R installation or account is required to use the website.
 
 ## Getting started
